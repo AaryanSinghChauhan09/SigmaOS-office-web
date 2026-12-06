@@ -2,6 +2,8 @@
 name = "sigmaos_office_web"
 version = "0.1.0"
 edition = "2021"
+license = "GPL-3.0-or-later"
+description = "SigmaOS office-web component"
 description = "SigmaOS offline-capable browser-based office editor — local asset bundling, service worker, autosave, and recovery"
 
 [lib]
