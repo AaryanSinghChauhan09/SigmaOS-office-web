@@ -1,47 +1,50 @@
-# SigmaOS-$comp Component Wiki
+# SigmaOS-office-web Wiki
 
 ## Overview
-SigmaOS-$comp provides component for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
 
-## Principles
-- **Single Responsibility**: Each component has a single well-defined purpose
-- **SigmaOS-$comp Abstraction**: Clear abstraction over the component's APIs and functionality
-- **Fail-Fast on SigmaOS-$comp Initialization Errors**: Fail-fast principle for initialization errors
-- **Deterministic SigmaOS-$comp Setup**: Deterministic initialization and configuration
-- **Clear Abstraction Over SigmaOS-$comp APIs**: Well-defined, clear APIs
-- **Composition over Inheritance for SigmaOS-$comp extensions**: Use composition patterns for extensions
+**SigmaOS-office-web** is an offline-capable, zero-CDN web office and business productivity suite for SigmaOS. It pairs a zero-dependency Rust library and HTTP/1.1 server (`#![forbid(unsafe_code)]`) with an embedded Progressive Web App (PWA) inspired by Google Workspace, Microsoft 365, Odoo, and Salesforce.
+
+## Suite Applications
+
+| App | Inspiration | Key Capabilities |
+| :--- | :--- | :--- |
+| **Drive** | Google Drive | Local file dashboard, search, type/star filters, duplicate/delete, quick-create |
+| **Docs** | Google Docs / MS Word | Ribbon formatting, heading outline, live word/char/read-time stats, find & replace, `.md`/`.html`/PDF export |
+| **Sheets** | Google Sheets / Excel | Formula bar, cell references (`A1:B4`), `SUM`, `AVG`, `MIN`, `MAX`, `COUNT`, `IF`, arithmetic, CSV import/export |
+| **Slides** | Google Slides / PowerPoint | Slide thumbnails, layout selector, speaker notes, full-screen presenter (`←`/`→`), `.html` deck export |
+| **Tasks (Kanban)** | Odoo Projects | Backlog / In Progress / Review / Done columns, priority badges, due dates |
+| **CRM Pipeline** | Salesforce / Odoo CRM | Lead → Qualified → Proposal → Negotiation → Closed Won stages, deal value totals |
+| **Invoices** | Odoo Invoicing | Line-item builder, configurable tax %, live subtotal/tax/total, print-to-PDF |
+| **Notes** | Quick Notes | Fast local scratchpads |
 
 ## Architecture
-SigmaOS-$comp follows a SigmaOS-$comp pattern:
-- **SigmaOS-$comp Core**: Provides SigmaOS-$comp support, SigmaOS-$comp management, and SigmaOS-$comp tracking
-- **Management**: Supports SigmaOS-$comp management, SigmaOS-$comp configuration, and SigmaOS-$comp lifecycle
-- **Tracking**: Supports SigmaOS-$comp status, SigmaOS-$comp tracking, and SigmaOS-$comp lifecycle
-- **Error Handling**: Fail-fast on invalid SigmaOS-$comp configurations or unsupported SigmaOS-$comp types
 
-## API
-The component provides the following public APIs:
-- Manage a SigmaOS-$comp by given configuration
-- Register a SigmaOS-$comp by given name
-- Get SigmaOS-$comp status and SigmaOS-$comp availability
-- Track SigmaOS-$comp management and SigmaOS-$comp tracking
-- Error types for SigmaOS-$comp failure scenarios or unsupported SigmaOS-$comp types
+- **`src/bundler.rs`**: `AssetBundle`, `EmbeddedAsset` (`include_str!`), `ServiceWorkerManifest` (deterministic FNV-1a cache versioning), and `export_pwa_bundle()` for standalone static deployment.
+- **`src/recovery.rs`**: `AutosaveStore`, `WorkspaceDocument`, `DocumentKind`, and `RecoverySnapshot` with bounded retention and FNV-1a integrity verification.
+- **`src/server.rs`**: Zero-dependency `std::net::TcpListener` HTTP/1.1 server with `X-Content-Type-Options: nosniff`, `/api/health`, and `/api/bundle`.
+- **`src/main.rs`**: CLI supporting `serve`, `export <dir>`, `manifest`, and `verify`.
+- **`assets/`**: Self-contained `index.html`, `styles.css`, `app.js`, `sw.js`, `manifest.webmanifest`, and `icon.svg`.
 
-## Test Structure (Arrange-Act-ASSERT)
-All tests follow the AAA pattern:
-1. **Arrange**: Set up test environment with specific SigmaOS-$comp configuration
-2. **Act**: Execute the code under test (SigmaOS-$comp init, SigmaOS-$comp management)
-3. **Assert**: Verify the expected SigmaOS-$comp results
+## Build, Test & Verification (AAA Pattern)
 
-## Development
-- Follows best practices with clear abstraction boundaries
-- SigmaOS-$comp initialization is best-effort; gracefully degrades on unsupported configurations
-- Comprehensive error types for all SigmaOS-$comp failure scenarios
-- Unit tests provided for SigmaOS-$comp management and configuration
-- Integration tests for full SigmaOS-$comp system with actual SigmaOS-$comp integration
+All tests in `tests/suite_tests.rs` follow the **Arrange-Act-Assert (AAA)** pattern:
 
-## TODO
-- Add support for additional SigmaOS-$comp types
-- Expand SigmaOS-$comp capabilities (SigmaOS-$comp features, SigmaOS-$comp configurations, SigmaOS-$comp tracking)
-- Add lifecycle features (SigmaOS-$comp tracking, SigmaOS-$comp lifecycle, SigmaOS-$comp propagation)
-- Create integration tests with actual SigmaOS-$comp systems and SigmaOS-$comp integration
-- Implement SigmaOS-$comp persistence and SigmaOS-$comp state management
+```sh
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --verbose
+```
+
+## CLI Quickstart
+
+```sh
+# Start local offline office server
+cargo run -- serve --host 127.0.0.1 --port 8080
+
+# Export standalone offline PWA bundle
+cargo run -- export ./dist
+
+# Verify embedded assets & print Service Worker manifest
+cargo run -- verify
+cargo run -- manifest
+```

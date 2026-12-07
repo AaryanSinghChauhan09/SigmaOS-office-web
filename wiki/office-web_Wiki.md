@@ -1,47 +1,26 @@
 # SigmaOS-office-web Component Wiki
 
 ## Overview
-SigmaOS-office-web provides component for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+`SigmaOS-office-web` delivers a complete, offline-first browser-based office suite for SigmaOS. Every asset (HTML, CSS, JS, SVG icon, Web App Manifest, Service Worker) is embedded directly into the Rust binary with zero external CDN requests or network dependencies.
 
 ## Principles
-- **Single Responsibility**: Each component has a single well-defined purpose
-- **SigmaOS-office-web Abstraction**: Clear abstraction over the component's APIs and functionality
-- **Fail-Fast on SigmaOS-office-web Initialization Errors**: Fail-fast principle for initialization errors
-- **Deterministic SigmaOS-office-web Setup**: Deterministic initialization and configuration
-- **Clear Abstraction Over SigmaOS-office-web APIs**: Well-defined, clear APIs
-- **Composition over Inheritance for SigmaOS-office-web extensions**: Use composition patterns for extensions
+- **Zero-Dependency & Offline-First**: Runs air-gapped via Service Worker caching and local `localStorage` persistence.
+- **No Unsafe Code**: Enforced crate-wide with `#![forbid(unsafe_code)]`.
+- **Fail-Fast & Integrity-Checked Recovery**: `RecoverySnapshot` verifies FNV-1a checksums before restoring workspace state.
+- **Modular Suite Design**: Clean separation between `bundler`, `recovery`, `server`, and frontend `assets/`.
 
-## Architecture
-SigmaOS-office-web follows a SigmaOS-office-web pattern:
-- **SigmaOS-office-web Core**: Provides SigmaOS-office-web support, SigmaOS-office-web management, and SigmaOS-office-web tracking
-- **Management**: Supports SigmaOS-office-web management, SigmaOS-office-web configuration, and SigmaOS-office-web lifecycle
-- **Tracking**: Supports SigmaOS-office-web status, SigmaOS-office-web tracking, and SigmaOS-office-web lifecycle
-- **Error Handling**: Fail-fast on invalid SigmaOS-office-web configurations or unsupported SigmaOS-office-web types
+## Public Rust API
+- `bundler::AssetBundle`, `bundler::ServiceWorkerManifest`, `bundler::export_pwa_bundle`, `bundler::resolve_asset`
+- `recovery::AutosaveStore`, `recovery::WorkspaceDocument`, `recovery::RecoverySnapshot`, `recovery::DocumentKind`
+- `server::route_request`, `server::serve_blocking`, `server::HttpResponse`
+- `suite_modules()`
 
-## API
-The component provides the following public APIs:
-- Manage a SigmaOS-office-web by given configuration
-- Register a SigmaOS-office-web by given name
-- Get SigmaOS-office-web status and SigmaOS-office-web availability
-- Track SigmaOS-office-web management and SigmaOS-office-web tracking
-- Error types for SigmaOS-office-web failure scenarios or unsupported SigmaOS-office-web types
-
-## Test Structure (Arrange-Act-ASSERT)
-All tests follow the AAA pattern:
-1. **Arrange**: Set up test environment with specific SigmaOS-office-web configuration
-2. **Act**: Execute the code under test (SigmaOS-office-web init, SigmaOS-office-web management)
-3. **Assert**: Verify the expected SigmaOS-office-web results
-
-## Development
-- Follows best practices with clear abstraction boundaries
-- SigmaOS-office-web initialization is best-effort; gracefully degrades on unsupported configurations
-- Comprehensive error types for all SigmaOS-office-web failure scenarios
-- Unit tests provided for SigmaOS-office-web management and configuration
-- Integration tests for full SigmaOS-office-web system with actual SigmaOS-office-web integration
-
-## TODO
-- Add support for additional SigmaOS-office-web types
-- Expand SigmaOS-office-web capabilities (SigmaOS-office-web features, SigmaOS-office-web configurations, SigmaOS-office-web tracking)
-- Add lifecycle features (SigmaOS-office-web tracking, SigmaOS-office-web lifecycle, SigmaOS-office-web propagation)
-- Create integration tests with actual SigmaOS-office-web systems and SigmaOS-office-web integration
-- Implement SigmaOS-office-web persistence and SigmaOS-office-web state management
+## Test Structure (Arrange-Act-Assert)
+`tests/suite_tests.rs` validates:
+1. `AssetBundle` uniqueness and clearing (`test_asset_bundle_unique_and_clear_aaa`)
+2. Deterministic `ServiceWorkerManifest` generation (`test_default_suite_bundle_and_manifest_aaa`)
+3. Root/query-string asset resolution (`test_resolve_asset_routes_root_and_strips_query_aaa`)
+4. Standalone PWA bundle export to disk (`test_export_pwa_bundle_writes_all_assets_aaa`)
+5. `AutosaveStore` bounded retention and integrity-checked restore (`test_autosave_store_snapshot_and_restore_aaa`)
+6. HTTP/1.1 routing, HEAD, 404/405, and security headers (`test_server_routing_and_http_serialization_aaa`)
+7. All 8 suite modules registered (`test_suite_modules_contains_all_eight_apps_aaa`)

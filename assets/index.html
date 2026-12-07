@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>SigmaOS Office Web — Offline Productivity Suite</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar (Google Workspace + Microsoft 365 Ribbon Header) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-launcher" class="icon-btn" title="Workspace Home (Drive)" aria-label="Workspace Home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </button>
+        <div class="brand">
+          <span class="brand-name">SigmaOS Office</span>
+          <span class="brand-badge">OFFLINE PWA</span>
+        </div>
+        <div class="doc-title-wrap">
+          <input id="active-doc-title" type="text" class="doc-title-input" value="Workspace Home" aria-label="Active item title" readonly>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <button id="btn-cmd-palette" class="cmd-trigger" title="Command Palette (Ctrl+K)">
+          <span>Search apps, documents, commands...</span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <span id="save-status" class="status-pill saved" title="Local storage autosave status">Saved locally</span>
+        <span id="net-status" class="status-pill offline-ready" title="Service Worker & Offline availability">Offline Ready</span>
+        <button id="btn-recovery" class="btn-secondary" title="Crash Recovery & Snapshots">Snapshots</button>
+        <button id="btn-export-ws" class="btn-secondary" title="Export full workspace JSON backup">Backup</button>
+        <label class="btn-secondary file-label" title="Import workspace JSON backup">
+          Restore
+          <input id="input-import-ws" type="file" accept=".json" hidden>
+        </label>
+        <button id="btn-theme" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">◐</button>
+      </div>
+    </header>
+
+    <div class="workspace-body">
+      <!-- Left App Rail (Odoo / Microsoft 365 App Switcher) -->
+      <nav class="app-rail" aria-label="Office Suite Applications">
+        <button class="rail-btn active" data-app="drive" title="Drive &amp; Templates">
+          <span class="rail-icon">📁</span><span class="rail-label">Drive</span>
+        </button>
+        <button class="rail-btn" data-app="docs" title="SigmaDocs (Word Processor)">
+          <span class="rail-icon">📝</span><span class="rail-label">Docs</span>
+        </button>
+        <button class="rail-btn" data-app="sheets" title="SigmaSheets (Spreadsheet)">
+          <span class="rail-icon">📊</span><span class="rail-label">Sheets</span>
+        </button>
+        <button class="rail-btn" data-app="slides" title="SigmaSlides (Presentations)">
+          <span class="rail-icon">📽️</span><span class="rail-label">Slides</span>
+        </button>
+        <div class="rail-divider"></div>
+        <button class="rail-btn" data-app="kanban" title="Projects &amp; Kanban (Odoo-inspired)">
+          <span class="rail-icon">📋</span><span class="rail-label">Tasks</span>
+        </button>
+        <button class="rail-btn" data-app="crm" title="CRM &amp; Pipeline (Salesforce-inspired)">
+          <span class="rail-icon">💼</span><span class="rail-label">CRM</span>
+        </button>
+        <button class="rail-btn" data-app="invoices" title="Invoices &amp; Quotes (Odoo-inspired)">
+          <span class="rail-icon">🧾</span><span class="rail-label">Invoices</span>
+        </button>
+        <button class="rail-btn" data-app="notes" title="Quick Notes">
+          <span class="rail-icon">🗒️</span><span class="rail-label">Notes</span>
+        </button>
+      </nav>
+
+      <!-- Main Content Stage -->
+      <main class="main-stage">
+        <!-- 1. DRIVE / LAUNCHER VIEW -->
+        <section id="view-drive" class="app-view active">
+          <div class="drive-hero">
+            <div>
+              <h1>Offline Workspace</h1>
+              <p class="muted">All documents, spreadsheets, slides, tasks, CRM records, and invoices are stored locally in your browser with instant autosave &amp; snapshot recovery.</p>
+            </div>
+            <div class="quick-create-row">
+              <button class="create-card" data-create="doc"><span>📝</span><strong>New Doc</strong><small>Blank or template</small></button>
+              <button class="create-card" data-create="sheet"><span>📊</span><strong>New Sheet</strong><small>Formulas &amp; CSV</small></button>
+              <button class="create-card" data-create="slide"><span>📽️</span><strong>New Deck</strong><small>Slides &amp; Presenter</small></button>
+              <button class="create-card" data-create="kanban"><span>📋</span><strong>Tasks Board</strong><small>Kanban workflow</small></button>
+              <button class="create-card" data-create="crm"><span>💼</span><strong>CRM Pipeline</strong><small>Deals &amp; contacts</small></button>
+              <button class="create-card" data-create="invoice"><span>🧾</span><strong>New Invoice</strong><small>Line items &amp; PDF</small></button>
+            </div>
+          </div>
+
+          <div class="drive-toolbar">
+            <input id="drive-search" type="search" class="search-input" placeholder="Filter local files by title or type...">
+            <div class="filter-pills">
+              <button class="pill active" data-filter="all">All</button>
+              <button class="pill" data-filter="doc">Docs</button>
+              <button class="pill" data-filter="sheet">Sheets</button>
+              <button class="pill" data-filter="slide">Slides</button>
+              <button class="pill" data-filter="starred">Starred</button>
+            </div>
+          </div>
+
+          <div id="drive-list" class="drive-grid"></div>
+        </section>
+
+        <!-- 2. DOCS VIEW (Google Docs + Microsoft Word Ribbon) -->
+        <section id="view-docs" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <select id="doc-block-format" class="ribbon-select" title="Paragraph style">
+                <option value="P">Normal Text</option>
+                <option value="H1">Heading 1</option>
+                <option value="H2">Heading 2</option>
+                <option value="H3">Heading 3</option>
+                <option value="BLOCKQUOTE">Quote</option>
+                <option value="PRE">Code Block</option>
+              </select>
+            </div>
+            <div class="ribbon-group">
+              <button class="rbtn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+              <button class="rbtn" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+              <button class="rbtn" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+              <button class="rbtn" data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+            </div>
+            <div class="ribbon-group">
+              <button class="rbtn" data-cmd="insertUnorderedList" title="Bullet List">• List</button>
+              <button class="rbtn" data-cmd="insertOrderedList" title="Numbered List">1. List</button>
+              <button class="rbtn" data-cmd="justifyLeft" title="Align Left">◧</button>
+              <button class="rbtn" data-cmd="justifyCenter" title="Align Center">▣</button>
+              <button class="rbtn" data-cmd="justifyRight" title="Align Right">◨</button>
+            </div>
+            <div class="ribbon-group">
+              <button id="doc-insert-table" class="rbtn" title="Insert 3x3 Table">⊞ Table</button>
+              <button id="doc-insert-hr" class="rbtn" title="Insert Horizontal Rule">— Divider</button>
+              <button id="doc-find-btn" class="rbtn" title="Find &amp; Replace">🔍 Find</button>
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <button id="doc-export-md" class="rbtn">Export .md</button>
+              <button id="doc-export-html" class="rbtn">Export .html</button>
+              <button id="doc-print" class="rbtn primary">Print / PDF</button>
+            </div>
+          </div>
+
+          <div id="doc-find-bar" class="find-bar hidden">
+            <input id="doc-find-input" type="text" placeholder="Find text...">
+            <input id="doc-replace-input" type="text" placeholder="Replace with...">
+            <button id="doc-replace-all" class="btn-secondary">Replace All</button>
+            <button id="doc-find-close" class="icon-btn">✕</button>
+          </div>
+
+          <div class="docs-layout">
+            <aside class="docs-outline">
+              <h3>Outline</h3>
+              <ul id="doc-outline-list" class="outline-list"></ul>
+              <div class="doc-stats-box">
+                <div><span>Words</span><strong id="stat-words">0</strong></div>
+                <div><span>Characters</span><strong id="stat-chars">0</strong></div>
+                <div><span>Read time</span><strong id="stat-read">0 min</strong></div>
+              </div>
+            </aside>
+            <div class="docs-canvas-wrap">
+              <div id="doc-editor" class="doc-page" contenteditable="true" spellcheck="true"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SHEETS VIEW (Google Sheets + Excel) -->
+        <section id="view-sheets" class="app-view">
+          <div class="ribbon">
+            <div class="formula-bar">
+              <span id="sheet-cell-ref" class="cell-ref-badge">A1</span>
+              <span class="fx-label">fx</span>
+              <input id="sheet-formula-input" type="text" class="formula-input" placeholder="Enter value or formula (e.g. =SUM(A1:A5), =AVG(B1:B3), =IF(A1>10,100,0))">
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <button id="sheet-add-row" class="rbtn">+ Row</button>
+              <button id="sheet-export-csv" class="rbtn primary">Export .csv</button>
+              <label class="rbtn file-label">Import .csv<input id="sheet-import-csv" type="file" accept=".csv,text/csv" hidden></label>
+            </div>
+          </div>
+          <div class="sheet-container">
+            <table id="sheet-grid" class="sheet-table"></table>
+          </div>
+        </section>
+
+        <!-- 4. SLIDES VIEW (Google Slides + PowerPoint) -->
+        <section id="view-slides" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <button id="slide-add" class="rbtn primary">+ New Slide</button>
+              <button id="slide-dup" class="rbtn">Duplicate</button>
+              <button id="slide-del" class="rbtn">Delete</button>
+              <select id="slide-layout" class="ribbon-select" title="Slide Layout">
+                <option value="title">Title Slide</option>
+                <option value="content">Title &amp; Content</option>
+                <option value="two-col">Two Column</option>
+                <option value="quote">Big Quote</option>
+              </select>
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <button id="slide-export-html" class="rbtn">Export Deck .html</button>
+              <button id="slide-present" class="rbtn primary">▶ Present</button>
+            </div>
+          </div>
+          <div class="slides-layout">
+            <aside id="slide-thumbs" class="slide-thumbs"></aside>
+            <div class="slide-stage-wrap">
+              <div id="slide-canvas" class="slide-canvas">
+                <input id="slide-title-input" class="slide-title-edit" placeholder="Click to add slide title">
+                <textarea id="slide-body-input" class="slide-body-edit" placeholder="Click to add slide content (one bullet per line)..."></textarea>
+              </div>
+              <div class="slide-notes-wrap">
+                <label for="slide-notes-input">Speaker Notes</label>
+                <textarea id="slide-notes-input" placeholder="Private speaker notes for this slide..."></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. KANBAN / TASKS VIEW (Odoo Projects) -->
+        <section id="view-kanban" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <input id="kanban-new-title" type="text" class="inline-input" placeholder="New task title...">
+              <select id="kanban-new-priority" class="ribbon-select">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+              <input id="kanban-new-due" type="date" class="ribbon-select">
+              <button id="kanban-add-btn" class="rbtn primary">+ Add Task</button>
+            </div>
+          </div>
+          <div id="kanban-board" class="kanban-board"></div>
+        </section>
+
+        <!-- 6. CRM / PIPELINE VIEW (Salesforce + Odoo CRM) -->
+        <section id="view-crm" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <input id="crm-deal-name" type="text" class="inline-input" placeholder="Deal / Account name...">
+              <input id="crm-deal-contact" type="text" class="inline-input" placeholder="Contact person...">
+              <input id="crm-deal-value" type="number" class="inline-input small" placeholder="Value ($)" min="0">
+              <select id="crm-deal-stage" class="ribbon-select">
+                <option value="Lead">Lead</option>
+                <option value="Qualified">Qualified</option>
+                <option value="Proposal">Proposal</option>
+                <option value="Negotiation">Negotiation</option>
+                <option value="Closed Won">Closed Won</option>
+              </select>
+              <button id="crm-add-btn" class="rbtn primary">+ Add Deal</button>
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <span id="crm-pipeline-total" class="pipeline-total">Pipeline: $0</span>
+            </div>
+          </div>
+          <div id="crm-board" class="crm-board"></div>
+        </section>
+
+        <!-- 7. INVOICES VIEW (Odoo Invoicing) -->
+        <section id="view-invoices" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <button id="inv-add-line" class="rbtn primary">+ Add Line Item</button>
+              <label class="inline-label">Tax % <input id="inv-tax-rate" type="number" value="10" min="0" max="100" class="inline-input small"></label>
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <button id="inv-print" class="rbtn primary">Print / PDF Invoice</button>
+            </div>
+          </div>
+          <div class="invoice-sheet">
+            <div class="inv-header">
+              <div>
+                <h2>INVOICE</h2>
+                <input id="inv-number" class="inline-input" value="INV-2026-001">
+              </div>
+              <div class="inv-parties">
+                <input id="inv-from" class="inline-input" value="SigmaOS Consulting" placeholder="From (Your Company)">
+                <input id="inv-to" class="inline-input" value="Acme Corp" placeholder="Bill To (Client)">
+              </div>
+            </div>
+            <table class="inv-table">
+              <thead>
+                <tr><th>Description</th><th>Qty</th><th>Unit Price ($)</th><th>Amount</th><th></th></tr>
+              </thead>
+              <tbody id="inv-lines"></tbody>
+            </table>
+            <div class="inv-totals">
+              <div><span>Subtotal</span><strong id="inv-subtotal">$0.00</strong></div>
+              <div><span>Tax</span><strong id="inv-tax">$0.00</strong></div>
+              <div class="inv-grand"><span>Total</span><strong id="inv-total">$0.00</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. QUICK NOTES VIEW -->
+        <section id="view-notes" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <button id="note-add-btn" class="rbtn primary">+ New Note</button>
+            </div>
+          </div>
+          <div id="notes-grid" class="notes-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Status Bar (Microsoft Office style) -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span id="status-module">Drive</span>
+        <span class="sep">|</span>
+        <span id="status-detail">Ready</span>
+      </div>
+      <div class="status-right">
+        <span>Tip: Press <kbd>Ctrl+K</kbd> for Command Palette</span>
+        <span class="sep">|</span>
+        <label class="zoom-wrap">Zoom
+          <input id="zoom-slider" type="range" min="80" max="130" value="100">
+          <span id="zoom-val">100%</span>
+        </label>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div id="cmd-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="modal-card cmd-card">
+      <input id="cmd-input" type="text" class="cmd-input" placeholder="Type a command or jump to app / document...">
+      <ul id="cmd-results" class="cmd-results"></ul>
+    </div>
+  </div>
+
+  <!-- Recovery Snapshots Modal -->
+  <div id="recovery-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Recovery Snapshots">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Autosave &amp; Crash Recovery Snapshots</h2>
+        <button id="recovery-close" class="icon-btn">✕</button>
+      </div>
+      <p class="muted">Snapshots are captured automatically and stored offline. Restore any point in time or capture a manual checkpoint.</p>
+      <div class="modal-actions">
+        <button id="recovery-capture-now" class="rbtn primary">Capture Snapshot Now</button>
+      </div>
+      <ul id="recovery-list" class="recovery-list"></ul>
+    </div>
+  </div>
+
+  <!-- Full-screen Slide Presenter Overlay -->
+  <div id="presenter-overlay" class="presenter-overlay hidden">
+    <div class="presenter-slide">
+      <h1 id="presenter-title"></h1>
+      <div id="presenter-body" class="presenter-body"></div>
+    </div>
+    <div class="presenter-controls">
+      <button id="presenter-prev">← Prev</button>
+      <span id="presenter-counter">1 / 1</span>
+      <button id="presenter-next">Next →</button>
+      <button id="presenter-exit">Exit (Esc)</button>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

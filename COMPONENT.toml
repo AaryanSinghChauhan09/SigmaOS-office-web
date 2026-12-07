@@ -1,16 +1,16 @@
 [component]
 name = "SigmaOS-office-web"
 tier = 3
-stability = "scaffold"
+stability = "beta"
 language = "rust"
-description = "No GitHub description is set; component scope remains unclassified."
+description = "Offline-first web office suite (Docs, Sheets, Slides, Kanban, CRM, Invoices, Notes) with embedded Rust HTTP server, PWA bundler, and snapshot recovery."
 upstream = []
 
 [contract]
-provides = ["offline-office-web", "asset-bundler"]
+provides = ["offline-office-web", "asset-bundler", "pwa-office-suite"]
 depends_on = []
 
 [maturity]
 status = "Implemented"
-test_evidence = "Compiles"
-next_milestone = "Verification test suite"
+test_evidence = "cargo test (7 AAA integration tests), clippy -D warnings, fmt --check, node --check"
+next_milestone = "IndexedDB large-attachment storage"
