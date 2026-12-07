@@ -142,15 +142,37 @@ fn test_server_routing_and_http_serialization_aaa() {
 }
 
 #[test]
-fn test_suite_modules_contains_all_eight_apps_aaa() {
+fn test_suite_modules_contains_all_ten_apps_aaa() {
     // Arrange & Act
     let mods = suite_modules();
 
     // Assert
-    assert_eq!(mods.len(), 8);
+    assert_eq!(mods.len(), 10);
     for expected in [
-        "drive", "docs", "sheets", "slides", "kanban", "crm", "invoices", "notes",
+        "drive", "docs", "sheets", "slides", "kanban", "crm", "invoices", "notes", "design",
+        "pdfsign",
     ] {
         assert!(mods.contains(&expected));
     }
+}
+
+#[test]
+fn test_adobe_inspired_document_kinds_snapshot_aaa() {
+    // Arrange
+    let mut store = AutosaveStore::new(4);
+    let design = WorkspaceDocument::new("v1", DocumentKind::Design, "Logo", "<svg/>");
+    let pdfsign = WorkspaceDocument::new("p1", DocumentKind::PdfSign, "NDA", "<div>signed</div>");
+
+    // Act
+    store.upsert(design);
+    store.upsert(pdfsign);
+    let snap_id = store.capture_snapshot("Creative & Sign").snapshot_id;
+    store.remove("v1");
+    let ok = store.restore_snapshot(snap_id);
+
+    // Assert
+    assert!(ok);
+    assert_eq!(store.document_count(), 2);
+    assert_eq!(store.get("v1").map(|d| d.kind.as_str()), Some("design"));
+    assert_eq!(store.get("p1").map(|d| d.kind.as_str()), Some("pdfsign"));
 }

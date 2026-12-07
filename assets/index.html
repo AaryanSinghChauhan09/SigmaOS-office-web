@@ -77,6 +77,13 @@
         <button class="rail-btn" data-app="notes" title="Quick Notes">
           <span class="rail-icon">🗒️</span><span class="rail-label">Notes</span>
         </button>
+        <div class="rail-divider"></div>
+        <button class="rail-btn" data-app="design" title="Vector Design Studio (Adobe-inspired)">
+          <span class="rail-icon">🎨</span><span class="rail-label">Design</span>
+        </button>
+        <button class="rail-btn" data-app="pdfsign" title="PDF &amp; E-Sign Studio (Adobe Acrobat/Sign-inspired)">
+          <span class="rail-icon">✍️</span><span class="rail-label">PDF/Sign</span>
+        </button>
       </nav>
 
       <!-- Main Content Stage -->
@@ -95,6 +102,8 @@
               <button class="create-card" data-create="kanban"><span>📋</span><strong>Tasks Board</strong><small>Kanban workflow</small></button>
               <button class="create-card" data-create="crm"><span>💼</span><strong>CRM Pipeline</strong><small>Deals &amp; contacts</small></button>
               <button class="create-card" data-create="invoice"><span>🧾</span><strong>New Invoice</strong><small>Line items &amp; PDF</small></button>
+              <button class="create-card" data-create="design"><span>🎨</span><strong>Design Studio</strong><small>Vector &amp; SVG</small></button>
+              <button class="create-card" data-create="pdfsign"><span>✍️</span><strong>PDF &amp; Sign</strong><small>E-Sign &amp; Forms</small></button>
             </div>
           </div>
 
@@ -310,6 +319,80 @@
             </div>
           </div>
           <div id="notes-grid" class="notes-grid"></div>
+        </section>
+
+        <!-- 9. VECTOR DESIGN STUDIO (Adobe Illustrator / Express inspired) -->
+        <section id="view-design" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <button class="rbtn primary" data-tool="rect">▭ Rect</button>
+              <button class="rbtn" data-tool="ellipse">◯ Circle</button>
+              <button class="rbtn" data-tool="line">╱ Line</button>
+              <button class="rbtn" data-tool="text">T Text</button>
+              <button class="rbtn" data-tool="pen">✎ Freehand</button>
+            </div>
+            <div class="ribbon-group">
+              <label class="inline-label">Fill <input id="design-fill" type="color" value="#2563eb"></label>
+              <label class="inline-label">Stroke <input id="design-stroke" type="color" value="#0f172a"></label>
+              <label class="inline-label">Width <input id="design-stroke-w" type="number" value="2" min="1" max="24" class="inline-input small"></label>
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <button id="design-undo" class="rbtn">↶ Undo</button>
+              <button id="design-clear" class="rbtn">Clear</button>
+              <button id="design-export-svg" class="rbtn primary">Export .svg</button>
+            </div>
+          </div>
+          <div class="design-layout">
+            <aside class="design-layers">
+              <h3>Layers</h3>
+              <ul id="design-layer-list" class="outline-list"></ul>
+            </aside>
+            <div class="design-stage-wrap">
+              <svg id="design-svg" class="design-canvas" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. PDF & E-SIGN STUDIO (Adobe Acrobat / Adobe Sign inspired) -->
+        <section id="view-pdfsign" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <input id="sign-typed-name" type="text" class="inline-input" placeholder="Type signature name...">
+              <button id="sign-apply-typed" class="rbtn">Generate Typed Sig</button>
+              <button id="sign-clear-pad" class="rbtn">Clear Pad</button>
+              <button id="sign-stamp-doc" class="rbtn primary">Stamp Signature onto Document</button>
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <button id="sign-export-html" class="rbtn">Export Signed .html</button>
+              <button id="sign-print-pdf" class="rbtn primary">Print / Save PDF</button>
+            </div>
+          </div>
+          <div class="pdfsign-layout">
+            <aside class="pdfsign-sidebar">
+              <h3>Signature Pad</h3>
+              <canvas id="sign-pad" width="260" height="120" class="sign-pad-canvas"></canvas>
+              <label class="inline-label" style="margin-top:8px;">Signer Role
+                <input id="sign-role" type="text" class="inline-input" value="Authorized Signatory">
+              </label>
+              <label class="inline-label" style="margin-top:8px;">Stamp Date
+                <input id="sign-date" type="date" class="inline-input">
+              </label>
+              <div class="pdfsign-tools" style="margin-top:12px;">
+                <h3>Document Form Fields</h3>
+                <button id="sign-add-checkbox" class="rbtn" style="width:100%;margin-top:4px;">+ Approval Checkbox</button>
+                <button id="sign-add-initials" class="rbtn" style="width:100%;margin-top:4px;">+ Initials Block</button>
+              </div>
+            </aside>
+            <div class="docs-canvas-wrap">
+              <div id="pdfsign-doc" class="doc-page" contenteditable="true">
+                <h1>Service Agreement &amp; Sign-Off</h1>
+                <p>This offline agreement is prepared with <strong>SigmaOS PDF &amp; Sign Studio</strong>.</p>
+                <p><strong>Deliverables:</strong> Offline productivity deployment, security audit, and documentation.</p>
+                <hr>
+                <div id="pdfsign-stamps" class="stamps-zone"></div>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
     </div>

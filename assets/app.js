@@ -103,7 +103,12 @@
       },
       notes: [
         { id: uid(), title: "Keyboard Shortcuts", body: "Ctrl+K: Command Palette\nCtrl+S: Capture Snapshot\nEsc: Close Modals / Exit Presenter" }
-      ]
+      ],
+      designShapes: [
+        { type: "rect", x: 60, y: 60, w: 220, h: 120, fill: "#2563eb", stroke: "#0f172a", strokeWidth: 2 },
+        { type: "text", x: 95, y: 128, text: "SigmaOS Vector", fill: "#ffffff", stroke: "none", strokeWidth: 0 }
+      ],
+      pdfSignHtml: ""
     };
   }
 
@@ -189,6 +194,8 @@
     if (app === "crm") renderCrm();
     if (app === "invoices") renderInvoice();
     if (app === "notes") renderNotes();
+    if (app === "design") renderDesign();
+    if (app === "pdfsign") renderPdfSign();
     scheduleSave();
   }
 
@@ -262,6 +269,8 @@
     if (kind === "kanban") return switchApp("kanban");
     if (kind === "crm") return switchApp("crm");
     if (kind === "invoice") return switchApp("invoices");
+    if (kind === "design") return switchApp("design");
+    if (kind === "pdfsign") return switchApp("pdfsign");
     const id = uid();
     const now = new Date().toISOString();
     if (kind === "doc") {
@@ -644,6 +653,8 @@
       { label: "Go to CRM Pipeline", action: () => switchApp("crm") },
       { label: "Go to Invoices", action: () => switchApp("invoices") },
       { label: "Go to Quick Notes", action: () => switchApp("notes") },
+      { label: "Go to Design Studio (Vector/SVG)", action: () => switchApp("design") },
+      { label: "Go to PDF & E-Sign Studio", action: () => switchApp("pdfsign") },
       { label: "Create New Document", action: () => createItem("doc") },
       { label: "Create New Spreadsheet", action: () => createItem("sheet") },
       { label: "Create New Presentation", action: () => createItem("slide") },
@@ -884,6 +895,142 @@
     // Notes
     $("#note-add-btn").addEventListener("click", () => { state.notes.unshift({ id: uid(), title: "New Note", body: "" }); renderNotes(); scheduleSave(); });
 
+    // Design Studio (Adobe Illustrator/Express-inspired)
+    let designTool = "rect";
+    let drawingShape = null;
+    $$("[data-tool]").forEach((b) => b.addEventListener("click", () => {
+      designTool = b.dataset.tool;
+      $$("[data-tool]").forEach((x) => x.classList.toggle("primary", x === b));
+    }));
+    const svgPt = (e) => {
+      const svg = $("#design-svg");
+      const r = svg.getBoundingClientRect();
+      return {
+        x: Math.round(((e.clientX - r.left) / r.width) * 800),
+        y: Math.round(((e.clientY - r.top) / r.height) * 500)
+      };
+    };
+    $("#design-svg").addEventListener("mousedown", (e) => {
+      const pt = svgPt(e);
+      const fill = $("#design-fill").value;
+      const stroke = $("#design-stroke").value;
+      const strokeWidth = Number($("#design-stroke-w").value || 2);
+      if (!state.designShapes) state.designShapes = [];
+      if (designTool === "text") {
+        const label = window.prompt("Enter vector text:", "SigmaOS") || "";
+        if (label) {
+          state.designShapes.push({ type: "text", x: pt.x, y: pt.y, text: label, fill, stroke: "none", strokeWidth: 0 });
+          renderDesign();
+          scheduleSave();
+        }
+        return;
+      }
+      if (designTool === "pen") {
+        drawingShape = { type: "path", points: [`${pt.x},${pt.y}`], fill: "none", stroke, strokeWidth };
+      } else if (designTool === "rect") {
+        drawingShape = { type: "rect", x: pt.x, y: pt.y, w: 1, h: 1, startX: pt.x, startY: pt.y, fill, stroke, strokeWidth };
+      } else if (designTool === "ellipse") {
+        drawingShape = { type: "ellipse", cx: pt.x, cy: pt.y, rx: 1, ry: 1, startX: pt.x, startY: pt.y, fill, stroke, strokeWidth };
+      } else if (designTool === "line") {
+        drawingShape = { type: "line", x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, fill: "none", stroke, strokeWidth };
+      }
+      if (drawingShape) state.designShapes.push(drawingShape);
+    });
+    $("#design-svg").addEventListener("mousemove", (e) => {
+      if (!drawingShape) return;
+      const pt = svgPt(e);
+      if (drawingShape.type === "path") {
+        drawingShape.points.push(`${pt.x},${pt.y}`);
+      } else if (drawingShape.type === "rect") {
+        drawingShape.x = Math.min(drawingShape.startX, pt.x);
+        drawingShape.y = Math.min(drawingShape.startY, pt.y);
+        drawingShape.w = Math.max(4, Math.abs(pt.x - drawingShape.startX));
+        drawingShape.h = Math.max(4, Math.abs(pt.y - drawingShape.startY));
+      } else if (drawingShape.type === "ellipse") {
+        drawingShape.cx = Math.round((drawingShape.startX + pt.x) / 2);
+        drawingShape.cy = Math.round((drawingShape.startY + pt.y) / 2);
+        drawingShape.rx = Math.max(4, Math.round(Math.abs(pt.x - drawingShape.startX) / 2));
+        drawingShape.ry = Math.max(4, Math.round(Math.abs(pt.y - drawingShape.startY) / 2));
+      } else if (drawingShape.type === "line") {
+        drawingShape.x2 = pt.x;
+        drawingShape.y2 = pt.y;
+      }
+      renderDesign();
+    });
+    window.addEventListener("mouseup", () => {
+      if (drawingShape) {
+        drawingShape = null;
+        scheduleSave();
+      }
+    });
+    $("#design-undo").addEventListener("click", () => {
+      if (state.designShapes && state.designShapes.length) {
+        state.designShapes.pop();
+        renderDesign();
+        scheduleSave();
+      }
+    });
+    $("#design-clear").addEventListener("click", () => {
+      state.designShapes = [];
+      renderDesign();
+      scheduleSave();
+    });
+    $("#design-export-svg").addEventListener("click", () => {
+      const svg = $("#design-svg");
+      downloadFile("sigmaos-design.svg", svg.outerHTML, "image/svg+xml");
+    });
+
+    // PDF & E-Sign Studio (Adobe Acrobat/Sign-inspired)
+    let signing = false;
+    const pad = $("#sign-pad");
+    const ctx = pad.getContext("2d");
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#0f172a";
+    const padPt = (e) => {
+      const r = pad.getBoundingClientRect();
+      return { x: ((e.clientX - r.left) / r.width) * pad.width, y: ((e.clientY - r.top) / r.height) * pad.height };
+    };
+    pad.addEventListener("mousedown", (e) => { signing = true; const p = padPt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    pad.addEventListener("mousemove", (e) => { if (!signing) return; const p = padPt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener("mouseup", () => { signing = false; });
+    $("#sign-clear-pad").addEventListener("click", () => ctx.clearRect(0, 0, pad.width, pad.height));
+    $("#sign-apply-typed").addEventListener("click", () => {
+      const name = ($("#sign-typed-name").value || "").trim();
+      if (!name) return;
+      ctx.clearRect(0, 0, pad.width, pad.height);
+      ctx.font = "italic 34px Georgia, serif";
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(name, 16, 74);
+    });
+    $("#sign-stamp-doc").addEventListener("click", () => {
+      const dataUrl = pad.toDataURL("image/png");
+      const role = escapeHtml($("#sign-role").value || "Signer");
+      const dateVal = escapeHtml($("#sign-date").value || new Date().toISOString().slice(0, 10));
+      const zone = $("#pdfsign-stamps");
+      zone.insertAdjacentHTML("beforeend", `<div class="sig-stamp"><img src="${dataUrl}" alt="Signature"><strong>${role}</strong><small class="muted">Signed ${dateVal}</small></div>`);
+      state.pdfSignHtml = $("#pdfsign-doc").innerHTML;
+      scheduleSave();
+    });
+    $("#sign-add-checkbox").addEventListener("click", () => {
+      $("#pdfsign-doc").insertAdjacentHTML("beforeend", `<p><label><input type="checkbox"> Approved for release</label></p>`);
+      state.pdfSignHtml = $("#pdfsign-doc").innerHTML;
+      scheduleSave();
+    });
+    $("#sign-add-initials").addEventListener("click", () => {
+      $("#pdfsign-doc").insertAdjacentHTML("beforeend", `<p><strong>Initials:</strong> [ _____ ]</p>`);
+      state.pdfSignHtml = $("#pdfsign-doc").innerHTML;
+      scheduleSave();
+    });
+    $("#pdfsign-doc").addEventListener("input", () => {
+      state.pdfSignHtml = $("#pdfsign-doc").innerHTML;
+      scheduleSave();
+    });
+    $("#sign-export-html").addEventListener("click", () => {
+      downloadFile("signed-document.html", `<!DOCTYPE html><html><meta charset="utf-8"><title>Signed Document</title><body style="font-family:sans-serif;max-width:800px;margin:40px auto">${$("#pdfsign-doc").innerHTML}</body></html>`, "text/html");
+    });
+    $("#sign-print-pdf").addEventListener("click", () => window.print());
+
     // Zoom
     $("#zoom-slider").addEventListener("input", (e) => {
       const z = e.target.value;
@@ -920,6 +1067,38 @@
     }
     window.addEventListener("offline", () => { $("#net-status").textContent = "Offline (Cached)"; });
     window.addEventListener("online", () => { $("#net-status").textContent = "Offline Ready"; });
+  }
+
+  function renderDesign() {
+    const shapes = state.designShapes || [];
+    const svg = $("#design-svg");
+    svg.innerHTML = shapes.map((s) => {
+      if (s.type === "rect") return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.strokeWidth}"/>`;
+      if (s.type === "ellipse") return `<ellipse cx="${s.cx}" cy="${s.cy}" rx="${s.rx}" ry="${s.ry}" fill="${s.fill}" stroke="${s.stroke}" stroke-width="${s.strokeWidth}"/>`;
+      if (s.type === "line") return `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.stroke}" stroke-width="${s.strokeWidth}"/>`;
+      if (s.type === "path") return `<polyline fill="none" stroke="${s.stroke}" stroke-width="${s.strokeWidth}" points="${(s.points || []).join(" ")}"/>`;
+      if (s.type === "text") return `<text x="${s.x}" y="${s.y}" fill="${s.fill}" font-size="22" font-family="sans-serif">${escapeHtml(s.text)}</text>`;
+      return "";
+    }).join("");
+    $("#design-layer-list").innerHTML = shapes.length
+      ? shapes.map((s, i) => `<li><span>#${i + 1} ${s.type}</span><button class="rbtn" data-ldel="${i}">✕</button></li>`).join("")
+      : `<li class="muted">Draw on canvas to add layers</li>`;
+    $$("[data-ldel]").forEach((b) => b.addEventListener("click", () => {
+      state.designShapes.splice(Number(b.dataset.ldel), 1);
+      renderDesign();
+      scheduleSave();
+    }));
+    $("#status-detail").textContent = `${shapes.length} vector layers`;
+  }
+
+  function renderPdfSign() {
+    if (state.pdfSignHtml) {
+      $("#pdfsign-doc").innerHTML = state.pdfSignHtml;
+    }
+    if (!$("#sign-date").value) {
+      $("#sign-date").value = new Date().toISOString().slice(0, 10);
+    }
+    $("#status-detail").textContent = "PDF & E-Sign Studio ready";
   }
 
   // Boot

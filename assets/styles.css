@@ -334,6 +334,28 @@ kbd {
 .presenter-controls button { padding: 8px 16px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #fff; cursor: pointer; }
 
 @media print {
-  .topbar, .app-rail, .ribbon, .docs-outline, .statusbar, .find-bar { display: none !important; }
+  .topbar, .app-rail, .ribbon, .docs-outline, .statusbar, .find-bar, .pdfsign-sidebar { display: none !important; }
   .doc-page, .invoice-sheet { border: none; box-shadow: none; padding: 0; margin: 0; }
 }
+
+/* Design Studio & PDF/Sign Studio (Adobe-inspired) */
+.design-layout, .pdfsign-layout { display: flex; flex: 1; min-height: 0; }
+.design-layers, .pdfsign-sidebar {
+  width: 280px; background: var(--surface); border-right: 1px solid var(--border);
+  padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow: auto; flex-shrink: 0;
+}
+.design-layers h3, .pdfsign-sidebar h3 { margin: 0; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+.design-stage-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: auto; }
+.design-canvas {
+  width: 100%; max-width: 800px; aspect-ratio: 8 / 5; background: #ffffff;
+  border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); cursor: crosshair;
+}
+.sign-pad-canvas {
+  border: 1px dashed var(--border); border-radius: 8px; background: #ffffff; cursor: crosshair; width: 100%;
+}
+.stamps-zone { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+.sig-stamp {
+  border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;
+  background: var(--surface-alt); display: inline-flex; flex-direction: column; gap: 4px; min-width: 200px;
+}
+.sig-stamp img { max-height: 64px; object-fit: contain; }

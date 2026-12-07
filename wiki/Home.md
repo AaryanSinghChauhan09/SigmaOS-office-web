@@ -16,6 +16,8 @@
 | **CRM Pipeline** | Salesforce / Odoo CRM | Lead → Qualified → Proposal → Negotiation → Closed Won stages, deal value totals |
 | **Invoices** | Odoo Invoicing | Line-item builder, configurable tax %, live subtotal/tax/total, print-to-PDF |
 | **Notes** | Quick Notes | Fast local scratchpads |
+| **Design Studio** | Adobe Illustrator / Express | Vector shapes, freehand pen, text, color pickers, layers, `.svg` export |
+| **PDF & E-Sign** | Adobe Acrobat / Sign | Canvas & typed signature pad, role/date stamps, form fields, `.html`/PDF export |
 
 ## Architecture
 

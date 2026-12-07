@@ -14,6 +14,7 @@ pub use server::{route_request, serve_blocking, HttpResponse};
 /// Describes the offline suite modules available in SigmaOS Office Web.
 pub fn suite_modules() -> &'static [&'static str] {
     &[
-        "drive", "docs", "sheets", "slides", "kanban", "crm", "invoices", "notes",
+        "drive", "docs", "sheets", "slides", "kanban", "crm", "invoices", "notes", "design",
+        "pdfsign",
     ]
 }

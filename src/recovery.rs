@@ -11,6 +11,8 @@ pub enum DocumentKind {
     Crm,
     Invoice,
     Note,
+    Design,
+    PdfSign,
 }
 
 impl DocumentKind {
@@ -24,6 +26,8 @@ impl DocumentKind {
             Self::Crm => "crm",
             Self::Invoice => "invoice",
             Self::Note => "note",
+            Self::Design => "design",
+            Self::PdfSign => "pdfsign",
         }
     }
 }

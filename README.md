@@ -8,7 +8,7 @@ Offline-first, zero-CDN web-based office & productivity suite for SigmaOS, combi
 
 ## Features
 
-- **8 Integrated Offline Apps:** Drive (file launcher & templates), Docs (rich editor, outline, word/read-time stats, `.md`/`.html`/PDF export), Sheets (formula engine with `SUM`, `AVG`, `MIN`, `MAX`, `COUNT`, `IF`, CSV import/export), Slides (layouts, speaker notes, full-screen presenter, HTML export), Tasks/Kanban, CRM Pipeline, Invoices (line items, tax, print/PDF), and Quick Notes.
+- **10 Integrated Offline Apps:** Drive (file launcher & templates), Docs (rich editor, outline, word/read-time stats, `.md`/`.html`/PDF export), Sheets (formula engine with `SUM`, `AVG`, `MIN`, `MAX`, `COUNT`, `IF`, CSV import/export), Slides (layouts, speaker notes, full-screen presenter, HTML export), Tasks/Kanban, CRM Pipeline, Invoices (line items, tax, print/PDF), Quick Notes, **Design Studio** (vector SVG shapes, freehand pen, text, layers, `.svg` export), and **PDF & E-Sign Studio** (canvas/typed signature pad, role/date stamping, form fields, `.html`/PDF export).
 - **Global Command Palette (`Ctrl+K`)** & Light/Dark theme.
 - **Offline-First PWA:** Service Worker (`sw.js`), Web App Manifest, debounced `localStorage` autosave, snapshot crash recovery, and full `.json` workspace backup/restore.
 - **Zero-Dependency Rust Server & CLI:** Embeds all static assets in the binary (`#![forbid(unsafe_code)]`).
