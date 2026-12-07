@@ -84,6 +84,12 @@
         <button class="rail-btn" data-app="pdfsign" title="PDF &amp; E-Sign Studio (Adobe Acrobat/Sign-inspired)">
           <span class="rail-icon">✍️</span><span class="rail-label">PDF/Sign</span>
         </button>
+        <button class="rail-btn" data-app="math" title="Formula &amp; Math Studio (LibreOffice/OpenOffice Math-inspired)">
+          <span class="rail-icon">∑</span><span class="rail-label">Math</span>
+        </button>
+        <button class="rail-btn" data-app="forms" title="Forms &amp; Base DB (LibreOffice Base / OnlyOffice Forms-inspired)">
+          <span class="rail-icon">🗄️</span><span class="rail-label">Base/Forms</span>
+        </button>
       </nav>
 
       <!-- Main Content Stage -->
@@ -104,6 +110,8 @@
               <button class="create-card" data-create="invoice"><span>🧾</span><strong>New Invoice</strong><small>Line items &amp; PDF</small></button>
               <button class="create-card" data-create="design"><span>🎨</span><strong>Design Studio</strong><small>Vector &amp; SVG</small></button>
               <button class="create-card" data-create="pdfsign"><span>✍️</span><strong>PDF &amp; Sign</strong><small>E-Sign &amp; Forms</small></button>
+              <button class="create-card" data-create="math"><span>∑</span><strong>Math Studio</strong><small>Equations &amp; symbols</small></button>
+              <button class="create-card" data-create="forms"><span>🗄️</span><strong>Base &amp; Forms</strong><small>Tables &amp; records</small></button>
             </div>
           </div>
 
@@ -149,6 +157,7 @@
             </div>
             <div class="ribbon-group">
               <button id="doc-insert-table" class="rbtn" title="Insert 3x3 Table">⊞ Table</button>
+              <button id="doc-insert-callout" class="rbtn" title="Insert Craft-style Callout Card">❖ Callout</button>
               <button id="doc-insert-hr" class="rbtn" title="Insert Horizontal Rule">— Divider</button>
               <button id="doc-find-btn" class="rbtn" title="Find &amp; Replace">🔍 Find</button>
             </div>
@@ -391,6 +400,62 @@
                 <hr>
                 <div id="pdfsign-stamps" class="stamps-zone"></div>
               </div>
+            </div>
+          </div>
+        </section>
+        <!-- 11. MATH & EQUATION STUDIO (LibreOffice / OpenOffice Math inspired) -->
+        <section id="view-math" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <button class="rbtn math-sym" data-sym="∑">∑</button>
+              <button class="rbtn math-sym" data-sym="∫">∫</button>
+              <button class="rbtn math-sym" data-sym="√">√</button>
+              <button class="rbtn math-sym" data-sym="π">π</button>
+              <button class="rbtn math-sym" data-sym="α">α</button>
+              <button class="rbtn math-sym" data-sym="β">β</button>
+              <button class="rbtn math-sym" data-sym="≤">≤</button>
+              <button class="rbtn math-sym" data-sym="≥">≥</button>
+              <button class="rbtn math-sym" data-sym="≠">≠</button>
+              <button class="rbtn math-sym" data-sym="→">→</button>
+              <button class="rbtn math-sym" data-sym="∞">∞</button>
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <button id="math-export-svg" class="rbtn primary">Export .svg</button>
+            </div>
+          </div>
+          <div class="math-layout">
+            <textarea id="math-input" class="math-editor" placeholder="Enter equation (e.g. E = mc^2 or ∑(i=1..n) x_i / n)..."></textarea>
+            <div class="math-preview-card">
+              <div class="muted" style="font-size:12px;margin-bottom:8px;">Rendered Equation Preview</div>
+              <div id="math-preview" class="math-preview-text"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. BASE & FORMS STUDIO (LibreOffice Base / OnlyOffice Forms inspired) -->
+        <section id="view-forms" class="app-view">
+          <div class="ribbon">
+            <div class="ribbon-group">
+              <input id="form-field-name" type="text" class="inline-input" placeholder="New column / field name...">
+              <select id="form-field-type" class="ribbon-select">
+                <option value="text">Text</option>
+                <option value="number">Number</option>
+                <option value="date">Date</option>
+              </select>
+              <button id="form-add-field" class="rbtn primary">+ Add Field</button>
+            </div>
+            <div class="ribbon-group ribbon-right">
+              <button id="form-export-csv" class="rbtn">Export .csv</button>
+              <button id="form-export-json" class="rbtn primary">Export .json</button>
+            </div>
+          </div>
+          <div class="forms-layout">
+            <aside class="forms-entry-panel">
+              <h3>Submit Record</h3>
+              <form id="forms-entry-form" class="forms-entry-form"></form>
+            </aside>
+            <div class="forms-table-wrap">
+              <table id="forms-data-table" class="sheet-table"></table>
             </div>
           </div>
         </section>

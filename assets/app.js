@@ -108,7 +108,16 @@
         { type: "rect", x: 60, y: 60, w: 220, h: 120, fill: "#2563eb", stroke: "#0f172a", strokeWidth: 2 },
         { type: "text", x: 95, y: 128, text: "SigmaOS Vector", fill: "#ffffff", stroke: "none", strokeWidth: 0 }
       ],
-      pdfSignHtml: ""
+      pdfSignHtml: "",
+      mathExpr: "E = mc²  |  ∑(i=1..n) xᵢ / n",
+      formsSchema: [
+        { name: "Client", type: "text" },
+        { name: "Amount", type: "number" },
+        { name: "DueDate", type: "date" }
+      ],
+      formsRecords: [
+        { Client: "Acme Corp", Amount: "4200", DueDate: "2026-12-15" }
+      ]
     };
   }
 
@@ -196,6 +205,8 @@
     if (app === "notes") renderNotes();
     if (app === "design") renderDesign();
     if (app === "pdfsign") renderPdfSign();
+    if (app === "math") renderMath();
+    if (app === "forms") renderForms();
     scheduleSave();
   }
 
@@ -271,6 +282,8 @@
     if (kind === "invoice") return switchApp("invoices");
     if (kind === "design") return switchApp("design");
     if (kind === "pdfsign") return switchApp("pdfsign");
+    if (kind === "math") return switchApp("math");
+    if (kind === "forms") return switchApp("forms");
     const id = uid();
     const now = new Date().toISOString();
     if (kind === "doc") {
@@ -655,6 +668,8 @@
       { label: "Go to Quick Notes", action: () => switchApp("notes") },
       { label: "Go to Design Studio (Vector/SVG)", action: () => switchApp("design") },
       { label: "Go to PDF & E-Sign Studio", action: () => switchApp("pdfsign") },
+      { label: "Go to Math & Equation Studio", action: () => switchApp("math") },
+      { label: "Go to Base & Forms Studio", action: () => switchApp("forms") },
       { label: "Create New Document", action: () => createItem("doc") },
       { label: "Create New Spreadsheet", action: () => createItem("sheet") },
       { label: "Create New Presentation", action: () => createItem("slide") },
@@ -733,6 +748,9 @@
     });
     $("#doc-insert-table").addEventListener("click", () => {
       document.execCommand("insertHTML", false, "<table><tr><th>Col 1</th><th>Col 2</th><th>Col 3</th></tr><tr><td>A</td><td>B</td><td>C</td></tr></table>");
+    });
+    $("#doc-insert-callout").addEventListener("click", () => {
+      document.execCommand("insertHTML", false, `<div class="callout-card"><strong>Key Note:</strong> Summarize takeaway here.</div><p></p>`);
     });
     $("#doc-insert-hr").addEventListener("click", () => document.execCommand("insertHorizontalRule", false, null));
     $("#doc-find-btn").addEventListener("click", () => $("#doc-find-bar").classList.toggle("hidden"));
@@ -1031,6 +1049,50 @@
     });
     $("#sign-print-pdf").addEventListener("click", () => window.print());
 
+    // Math & Equation Studio (LibreOffice/OpenOffice Math-inspired)
+    $$(".math-sym").forEach((b) => b.addEventListener("click", () => {
+      const inp = $("#math-input");
+      inp.value += b.dataset.sym;
+      state.mathExpr = inp.value;
+      renderMath();
+      scheduleSave();
+    }));
+    $("#math-input").addEventListener("input", (e) => {
+      state.mathExpr = e.target.value;
+      renderMath();
+      scheduleSave();
+    });
+    $("#math-export-svg").addEventListener("click", () => {
+      const expr = escapeHtml(state.mathExpr || "");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="140"><rect width="100%" height="100%" fill="#ffffff"/><text x="320" y="78" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#0f172a">${expr}</text></svg>`;
+      downloadFile("equation.svg", svg, "image/svg+xml");
+    });
+
+    // Base & Forms Studio (LibreOffice Base / OnlyOffice Forms-inspired)
+    $("#form-add-field").addEventListener("click", () => {
+      const name = ($("#form-field-name").value || "").trim();
+      const type = $("#form-field-type").value;
+      if (!name) return;
+      if (!state.formsSchema) state.formsSchema = [];
+      if (!state.formsSchema.some((f) => f.name === name)) {
+        state.formsSchema.push({ name, type });
+        $("#form-field-name").value = "";
+        renderForms();
+        scheduleSave();
+      }
+    });
+    $("#form-export-csv").addEventListener("click", () => {
+      const cols = (state.formsSchema || []).map((f) => f.name);
+      const rows = [cols.join(",")];
+      for (const rec of state.formsRecords || []) {
+        rows.push(cols.map((c) => `"${String(rec[c] || "").replace(/"/g, '""')}"`).join(","));
+      }
+      downloadFile("base-records.csv", rows.join("\n"), "text/csv");
+    });
+    $("#form-export-json").addEventListener("click", () => {
+      downloadFile("base-records.json", JSON.stringify({ schema: state.formsSchema, records: state.formsRecords }, null, 2), "application/json");
+    });
+
     // Zoom
     $("#zoom-slider").addEventListener("input", (e) => {
       const z = e.target.value;
@@ -1099,6 +1161,47 @@
       $("#sign-date").value = new Date().toISOString().slice(0, 10);
     }
     $("#status-detail").textContent = "PDF & E-Sign Studio ready";
+  }
+
+  function renderMath() {
+    const expr = state.mathExpr || "";
+    $("#math-input").value = expr;
+    $("#math-preview").textContent = expr || "Type an equation on the left...";
+    $("#status-detail").textContent = "Math & Equation Studio";
+  }
+
+  function renderForms() {
+    const schema = state.formsSchema || [];
+    const records = state.formsRecords || [];
+    const form = $("#forms-entry-form");
+    form.innerHTML = schema.map((f) => `
+      <label>${escapeHtml(f.name)}
+        <input type="${f.type}" name="${escapeHtml(f.name)}" required>
+      </label>
+    `).join("") + `<button type="submit" class="rbtn primary">Add Record</button>`;
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const rec = {};
+      schema.forEach((f) => { rec[f.name] = form.elements[f.name].value; });
+      if (!state.formsRecords) state.formsRecords = [];
+      state.formsRecords.unshift(rec);
+      renderForms();
+      scheduleSave();
+    };
+
+    const tbl = $("#forms-data-table");
+    const hdr = `<thead><tr>${schema.map((f) => `<th>${escapeHtml(f.name)}</th>`).join("")}<th>Action</th></tr></thead>`;
+    const body = `<tbody>${records.map((r, idx) => `
+      <tr>${schema.map((f) => `<td>${escapeHtml(r[f.name] || "")}</td>`).join("")}
+      <td><button class="rbtn" data-fdel="${idx}">✕</button></td></tr>
+    `).join("")}</tbody>`;
+    tbl.innerHTML = hdr + body;
+    $$("[data-fdel]").forEach((b) => b.addEventListener("click", () => {
+      state.formsRecords.splice(Number(b.dataset.fdel), 1);
+      renderForms();
+      scheduleSave();
+    }));
+    $("#status-detail").textContent = `${records.length} database records`;
   }
 
   // Boot

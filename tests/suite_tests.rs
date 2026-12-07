@@ -142,18 +142,44 @@ fn test_server_routing_and_http_serialization_aaa() {
 }
 
 #[test]
-fn test_suite_modules_contains_all_ten_apps_aaa() {
+fn test_suite_modules_contains_all_twelve_apps_aaa() {
     // Arrange & Act
     let mods = suite_modules();
 
     // Assert
-    assert_eq!(mods.len(), 10);
+    assert_eq!(mods.len(), 12);
     for expected in [
         "drive", "docs", "sheets", "slides", "kanban", "crm", "invoices", "notes", "design",
-        "pdfsign",
+        "pdfsign", "math", "forms",
     ] {
         assert!(mods.contains(&expected));
     }
+}
+
+#[test]
+fn test_math_and_forms_document_kinds_snapshot_aaa() {
+    // Arrange
+    let mut store = AutosaveStore::new(4);
+    let eq = WorkspaceDocument::new("m1", DocumentKind::Math, "Physics", "E = mc^2");
+    let form = WorkspaceDocument::new(
+        "f1",
+        DocumentKind::Forms,
+        "Clients",
+        "[{\"Client\":\"Acme\"}]",
+    );
+
+    // Act
+    store.upsert(eq);
+    store.upsert(form);
+    let snap_id = store.capture_snapshot("Math & Base").snapshot_id;
+    store.remove("m1");
+    let ok = store.restore_snapshot(snap_id);
+
+    // Assert
+    assert!(ok);
+    assert_eq!(store.document_count(), 2);
+    assert_eq!(store.get("m1").map(|d| d.kind.as_str()), Some("math"));
+    assert_eq!(store.get("f1").map(|d| d.kind.as_str()), Some("forms"));
 }
 
 #[test]

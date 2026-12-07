@@ -15,6 +15,6 @@ pub use server::{route_request, serve_blocking, HttpResponse};
 pub fn suite_modules() -> &'static [&'static str] {
     &[
         "drive", "docs", "sheets", "slides", "kanban", "crm", "invoices", "notes", "design",
-        "pdfsign",
+        "pdfsign", "math", "forms",
     ]
 }

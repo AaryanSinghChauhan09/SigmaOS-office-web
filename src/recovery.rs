@@ -13,6 +13,8 @@ pub enum DocumentKind {
     Note,
     Design,
     PdfSign,
+    Math,
+    Forms,
 }
 
 impl DocumentKind {
@@ -28,6 +30,8 @@ impl DocumentKind {
             Self::Note => "note",
             Self::Design => "design",
             Self::PdfSign => "pdfsign",
+            Self::Math => "math",
+            Self::Forms => "forms",
         }
     }
 }

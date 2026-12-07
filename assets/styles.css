@@ -359,3 +359,32 @@ kbd {
   background: var(--surface-alt); display: inline-flex; flex-direction: column; gap: 4px; min-width: 200px;
 }
 .sig-stamp img { max-height: 64px; object-fit: contain; }
+
+/* Craft-style Callout, Math Studio & Base/Forms Studio */
+.callout-card {
+  border-left: 4px solid var(--primary); background: rgba(37, 99, 235, 0.08);
+  padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0;
+}
+.math-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px; flex: 1; }
+.math-editor {
+  border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+  background: var(--surface); color: var(--text); font-family: var(--font-mono); font-size: 16px; resize: none;
+}
+.math-preview-card {
+  border: 1px solid var(--border); border-radius: 10px; padding: 24px;
+  background: var(--surface); display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+.math-preview-text { font-size: 28px; font-family: Georgia, serif; text-align: center; word-break: break-word; }
+.forms-layout { display: flex; flex: 1; min-height: 0; }
+.forms-entry-panel {
+  width: 280px; background: var(--surface); border-right: 1px solid var(--border);
+  padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow: auto; flex-shrink: 0;
+}
+.forms-entry-panel h3 { margin: 0; font-size: 12px; text-transform: uppercase; color: var(--muted); }
+.forms-entry-form { display: flex; flex-direction: column; gap: 10px; }
+.forms-entry-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; }
+.forms-entry-form input {
+  padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface-alt); color: var(--text);
+}
+.forms-table-wrap { flex: 1; padding: 16px; overflow: auto; }

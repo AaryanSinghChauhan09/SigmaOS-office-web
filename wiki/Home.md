@@ -18,6 +18,8 @@
 | **Notes** | Quick Notes | Fast local scratchpads |
 | **Design Studio** | Adobe Illustrator / Express | Vector shapes, freehand pen, text, color pickers, layers, `.svg` export |
 | **PDF & E-Sign** | Adobe Acrobat / Sign | Canvas & typed signature pad, role/date stamps, form fields, `.html`/PDF export |
+| **Math Studio** | LibreOffice / OpenOffice Math | Symbol toolbar, live equation preview, `.svg` export |
+| **Base & Forms** | LibreOffice Base / OnlyOffice Forms | Custom field schema, record entry form, live table, `.csv`/`.json` export |
 
 ## Architecture
 
