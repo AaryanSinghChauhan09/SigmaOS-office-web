@@ -1,6 +1,6 @@
 ---
 name: sigmaos-office-web-maintenance
-description: Maintain SigmaOS-office-web (system): Offline-first web office suite (Docs, Sheets, Slides, Kanban, CRM, Invoices, Notes) with embedded Rust HTTP server, PWA bundler, and snapshot recovery.
+description: "Maintain SigmaOS-office-web (system): Offline-first web office suite (Docs, Sheets, Slides, Kanban, CRM, Invoices, Notes) with embedded Rust HTTP server, PWA bundler, and snapshot recovery."
 ---
 
 # SigmaOS-office-web Maintenance & Parity Skill
