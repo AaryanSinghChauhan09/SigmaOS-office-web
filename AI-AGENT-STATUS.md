@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-office-web
 - **Description:** Offline-first web office suite (Docs, Sheets, Slides, Kanban, CRM, Invoices, Notes) with embedded Rust HTTP server, PWA bundler, and snapshot recovery.
-- **Implementation:** Rust crate — 5 source file(s), ~632 LOC
+- **Implementation:** Rust — 6 source file(s), ~836 LOC + 1 shell script(s), ~77 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** docs(wiki): remove stray .bak migration artifacts (2026-12-20)
+- **Last commit:** docs(wiki): replace invented-API template with honest component summary (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
