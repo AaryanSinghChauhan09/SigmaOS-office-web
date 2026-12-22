@@ -18,7 +18,7 @@
 
 ## 2. Connection Status (SigmaOS Fleet Interconnectivity)
 
-- **Provides:** `offline-office-web`, `asset-bundler`, `pwa-office-suite`
+- **Provides:** offline-office-web, asset-bundler, pwa-office-suite
 - **Consolidation / Suite Status:** Consolidated into suite `office` (`SigmaOS-office`)
 - **Fleet Control Plane (`SigmaOS`):** `tools-sigmaos.sh` Present · `AGENTS.md` Present · `COMPONENTS.toml` Registered
 - **GitHub Wiki Staging (`wiki/`):** Present & Clean
