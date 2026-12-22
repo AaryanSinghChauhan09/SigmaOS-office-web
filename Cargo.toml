@@ -3,7 +3,7 @@ name = "sigmaos_office_web"
 version = "0.2.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS offline-capable browser-based office suite — local asset bundling, service worker, autosave, recovery, and multi-app PWA"
+description = "Offline-first web office suite (Docs, Sheets, Slides, Kanban, CRM, Invoices, Notes) with embedded Rust HTTP server, PWA bundler, and snapshot recovery."
 
 [lib]
 name = "sigmaos_office_web"
