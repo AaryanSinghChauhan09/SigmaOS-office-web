@@ -4,6 +4,7 @@ tier = 3
 stability = "beta"
 language = "rust"
 description = "Offline-first web office suite (Docs, Sheets, Slides, Kanban, CRM, Invoices, Notes) with embedded Rust HTTP server, PWA bundler, and snapshot recovery."
+license = "GPL-3.0-or-later"
 upstream = []
 
 [contract]
